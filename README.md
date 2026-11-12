@@ -43,7 +43,7 @@ With [Mod Settings](https://github.com/jackhumbert/mod_settings) installed, thes
 
 - **Weapon Wheel Shows Next Arms** (on by default): while arms are drawn, the wheel's cyberware slot starts on the next arms in line, so selecting it swaps right away. Off: it starts on the arms you are holding.
 - **Show Last Used Arms When Holstered** (on by default): third-person views show your last used arms while they are put away. Off: the game and your other mods decide.
-- **Glamdoc Style Per Arm Type** (on by default): the Glamdoc styles each arm type separately and switching arms puts the matching style back. Off: styling works as in the base game.
+- **Glamdoc Style Per Arm Type** (on by default): the Glamdoc styles each arm type separately and switching arms puts the matching style back. Off: styling works as in the base game (with Cyberware-EX 1.7.0 or newer, the way Cyberware-EX sets it up: one style at a time, for the arms you used last).
 - **Sleeve Version Of Styles** (Automatic by default): Automatic picks the short or long-sleeve version of a style from the top V wears, including an active Equipment-EX outfit. Always Short and Always Long set it by hand, for clothes from mods that are not marked as long-sleeved. A change shows as soon as you leave the menu.
 - **Hide Nail Items Under Gorilla Arms** (on by default): nail items in Equipment-EX's fingernail slots are hidden while V wears Gorilla Arms. Off: they always show.
 - **Controller Swap Button** (D-pad Left by default): the controller button that swaps arms when tapped. Needs Input Loader.
