@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+
+Updated for Cyberpunk 2077 2.51. Simple Arm Swapper Native, the small plugin that lets every arm type keep its Glamdoc style, now runs on the new game version, so styles show on all your arms again. Swapping and everything else worked on 2.51 already.
+
 ## 3.1.0
 
 NEW! Arm styles follow the sleeves of your Equipment-EX outfit. Some Glamdoc styles have a shorter version that fits under long sleeves, and the game picks it from V's regular clothes, which are hidden while an outfit is active. The mod now looks at the outfit's clothes instead, the ones you see, and updates every arm type when the outfit changes. Equipment-EX stays optional.

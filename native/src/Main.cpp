@@ -7,7 +7,7 @@
 // trailing "nails_color" entries of its slot list are hidden (the list's size is lowered and restored right after),
 // so only the switcher's own slots decide the match.
 //
-// Game 2.50 only (RED4ext does not load it on other versions). If anything looks different from 2.50, the plugin
+// Game 2.51 only (RED4ext does not load it on other versions). If anything looks different from 2.51, the plugin
 // does nothing and the game and Simple Arm Swapper behave as without it.
 // Background: _archive\notes-native-arm-styling-re.md, sections 13-21.
 
@@ -16,6 +16,7 @@
 #include <Windows.h>
 
 #include <cstdint>
+#include <atomic>
 #include <cstring>
 #include <mutex>
 
@@ -24,23 +25,33 @@ namespace
 const RED4ext::v1::Sdk* gSdk = nullptr;
 RED4ext::v1::PluginHandle gHandle = nullptr;
 
-constexpr int32_t kVersion = 100; // 1.0.0, returned to scripts
+constexpr int32_t kVersion = 101; // 1.0.1, returned to scripts
 
-// Address-file hash of the switcher match function and its first bytes in game 2.50 (exe 3.0.88.46235)
+// Address-file hash of the switcher match function and its first bytes in game 2.51 (exe 3.0.88.65183, RVA 0x30E0AA0)
 constexpr uint32_t kMatchHash = 4096686598u;
-constexpr uint8_t kMatchBytes[16] = {0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x18, 0x4C,
-                                     0x89, 0x48, 0x20, 0x89, 0x50, 0x10, 0x48, 0x89};
+constexpr uint8_t kMatchBytes[16] = {0x4C, 0x89, 0x4C, 0x24, 0x20, 0x4C, 0x89, 0x44,
+                                     0x24, 0x18, 0x55, 0x53, 0x56, 0x57, 0x41, 0x56};
 
 // Addresses the SDK itself resolves to register the script function. Checked up front, because the SDK ends the
 // game when one is missing.
 constexpr uint32_t kSdkHashes[] = {
-    RED4ext::Detail::AddressHashes::CRTTISystem_Get,        RED4ext::Detail::AddressHashes::CGlobalFunction_ctor,
-    RED4ext::Detail::AddressHashes::Memory_Vault,           RED4ext::Detail::AddressHashes::Memory_Vault_Alloc,
-    RED4ext::Detail::AddressHashes::Memory_Vault_AllocAligned, RED4ext::Detail::AddressHashes::Memory_Vault_Free,
-    RED4ext::Detail::AddressHashes::Memory_Vault_Unk1,      RED4ext::Detail::AddressHashes::Memory_PoolStorage_OOM,
+    RED4ext::Detail::AddressHashes::CRTTISystem_Get,
+    RED4ext::Detail::AddressHashes::CNamePool_AddCstr,
+    RED4ext::Detail::AddressHashes::CBaseFunction_ctor,
+    RED4ext::Detail::AddressHashes::CGlobalFunction_vtbl,
+    RED4ext::Detail::AddressHashes::CBaseFunction_RegisteredHandlerCount,
+    RED4ext::Detail::AddressHashes::CBaseFunction_StaticHandlers,
+    RED4ext::Detail::AddressHashes::Memory_Vault,
+    RED4ext::Detail::AddressHashes::Memory_Vault_Alloc,
+    RED4ext::Detail::AddressHashes::Memory_Vault_AllocAligned,
+    RED4ext::Detail::AddressHashes::Memory_Vault_Unk1,
+    RED4ext::Detail::AddressHashes::Memory_PoolStorage_ReportOOM,
+    RED4ext::Detail::AddressHashes::Memory_SlabAllocator_Free,
+    RED4ext::Detail::AddressHashes::Memory_TLSFAllocator_Free,
+    RED4ext::Detail::AddressHashes::Memory_BigSizeAllocator_Free,
 };
 
-// Switcher definition layout (game 2.50): name at +0x40, slot names DynArray<CName> at +0xC0 (data pointer,
+// Switcher definition layout (game 2.50 and 2.51): name at +0x40, slot names DynArray<CName> at +0xC0 (data pointer,
 // capacity at +0xC8, size at +0xCC), options DynArray at +0xD0 (size at +0xDC).
 constexpr size_t kDefName = 0x40;
 constexpr size_t kDefSlotsData = 0xC0;
@@ -64,6 +75,7 @@ SwitcherMatch_t gMatchOrig = nullptr;
 void* gMatchTarget = nullptr;
 bool gHooked = false;
 bool gRegister = false; // register the script function (only once the hook is in)
+std::atomic<bool> gFirstMatchLogged{false};
 
 uint64_t gNails = 0;
 uint64_t gArmSwitchers[4] = {0, 0, 0, 0};
@@ -167,6 +179,12 @@ uint32_t SwitcherMatchDetour(void* aSystem, uint64_t aType, RawHandle* aEntry, u
         return gMatchOrig(aSystem, aType, aEntry, a4, a5, a6);
     }
 
+    // Logged once per session, so the RED4ext log shows the fix is reaching the arm switchers
+    if (!gFirstMatchLogged.exchange(true))
+    {
+        gSdk->logger->InfoF(gHandle, "First arm switcher match: %u of %u slot entries hidden.", trailing, count);
+    }
+
     auto* sizeField = reinterpret_cast<volatile uint32_t*>(definition + kDefSlotsSize);
     *sizeField = count - trailing;
     uint32_t result = gMatchOrig(aSystem, aType, aEntry, a4, a5, a6);
@@ -175,7 +193,8 @@ uint32_t SwitcherMatchDetour(void* aSystem, uint64_t aType, RawHandle* aEntry, u
 }
 
 // Script function: SimpleArmSwapperNativeVersion() -> Int32. Only registered while the fix is in place.
-void NativeVersionFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut, int64_t a4)
+void NativeVersionFunc(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, int32_t* aOut,
+                       const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -246,7 +265,7 @@ void Install()
     }
     if (std::memcmp(reinterpret_cast<const void*>(match), kMatchBytes, sizeof(kMatchBytes)) != 0)
     {
-        gSdk->logger->Error(gHandle, "Arm switcher match differs from game 2.50. Staying off; the game is unchanged.");
+        gSdk->logger->Error(gHandle, "Arm switcher match differs from game 2.51. Staying off; the game is unchanged.");
         return;
     }
 
@@ -297,9 +316,9 @@ RED4EXT_C_EXPORT void RED4EXT_CALL Query(RED4ext::v1::PluginInfo* aInfo)
 {
     aInfo->name = L"SimpleArmSwapperNative";
     aInfo->author = L"oitenk";
-    aInfo->version = RED4EXT_V1_SEMVER(1, 0, 0);
-    // Only game 2.50: RED4ext won't load it on any other version
-    aInfo->runtime = RED4EXT_V1_RUNTIME_VERSION_2_50;
+    aInfo->version = RED4EXT_V1_SEMVER(1, 0, 1);
+    // Only game 2.51 (exe 3.0.88.65183): RED4ext won't load it on any other version
+    aInfo->runtime = RED4EXT_V1_FILEVER(3, 0, 88, 65183);
     aInfo->sdk = RED4EXT_V1_SDK_VERSION_CURRENT;
 }
 

@@ -1,5 +1,5 @@
 // r6/scripts/simple_arm_swapper/SimpleArmSwapper.reds
-// Simple Arm Swapper v3.1.0
+// Simple Arm Swapper v3.1.1
 
 // Other mods can detect this one with @if(ModuleExists("SimpleArmSwapperMod"))
 module SimpleArmSwapperMod
@@ -10,7 +10,7 @@ import Codeware.Localization.*
 @if(ModuleExists("EquipmentEx"))
 import EquipmentEx.OutfitSystem
 
-public func Version() -> String = "3.1.0"
+public func Version() -> String = "3.1.1"
 
 // Which version of a Glamdoc style V's arms wear: the one for short or for long sleeves
 enum ArmSwapperSleeveVersion {

@@ -2,7 +2,7 @@
 
 A Cyberpunk 2077 mod for swapping between multiple sets of arm cyberware on the fly, without visiting a Ripperdoc.
 
-Current version: **3.1.0**, for Cyberpunk 2077 2.5.
+Current version: **3.1.1**, for Cyberpunk 2077 2.51.
 
 ## Features
 
@@ -34,7 +34,7 @@ Buying a style or switching arm type locks in what you have done so far, so leav
 - **Style nails.** Many Mantis Blade and Monowire styles come with their own coloured fingernails, which replace V's own nails as in the base game. If you plan to remove arm cyberware that has such a style, remove its Glamdoc style first: otherwise the nail choice in the character editor can stay locked after the arms are gone. If that has already happened, installing the same arms again, removing their style in the Glamdoc and then removing the arms should free the nail choice.
 - **Removing the mod or adding Cyberware-EX later.** Remove arms from the second, third and fourth arm slots at a ripperdoc first. Without the extra slots, cyberware left in them can go missing from V's equipment.
 - **Manicures and the Monowire.** Some manicure items (such as luvwich's) hide part of the Monowire's arms to make room for their nails. On the plain Monowire that part is the fingernails, but on some styles (such as Mox) it includes a plate on the arm, which then doesn't show. Take the manicure off for the full style.
-- **Game updates.** Simple Arm Swapper Native only runs on the game version it was made for (Cyberpunk 2077 2.5). After a game update, arms outside the first arm slot (and the launcher beside melee arms) show their plain look until the plugin is updated. Swapping and everything else keep working.
+- **Game updates.** Simple Arm Swapper Native only runs on the game version it was made for (Cyberpunk 2077 2.51). After a game update, arms outside the first arm slot (and the launcher beside melee arms) show their plain look until the plugin is updated. Swapping and everything else keep working.
 - **Launcher colours.** The game holds one colour set for all arm cyberware. While the Projectile Launch System is out, melee arms on screen share its colours; they get their own back when it is put away.
 
 ## Mod Settings options
@@ -71,7 +71,7 @@ With only one arm cyberware equipped, the game behaves exactly as it does withou
 
 The zip includes a small RED4ext plugin, `SimpleArmSwapperNative.dll`. Without it, the game only shows a Glamdoc style on one type of arm cyberware at a time. The reason: every arm style also chooses the coloured fingernails that come with it, and all arm types share those fingernails. When the game checks whether a style fits, the fingernails of another arm type's style made the check fail, so the game skipped that style. The plugin makes the game leave the fingernails out of that one check. That is all it changes.
 
-With the plugin, the mod no longer restyles arm pieces itself; it only tidies away pieces of other arm types that the game leaves on V after a style change. The plugin only works on Cyberpunk 2077 2.5 (RED4ext does not load it on other versions) and only with Codeware installed. If anything about the game looks different from what it expects, it stays off and the game behaves as without it: arms outside the first arm slot show their plain look. Its source is in the `native` folder of this repository.
+With the plugin, the mod no longer restyles arm pieces itself; it only tidies away pieces of other arm types that the game leaves on V after a style change. The plugin only works on Cyberpunk 2077 2.51 (RED4ext does not load it on other versions) and only with Codeware installed. If anything about the game looks different from what it expects, it stays off and the game behaves as without it: arms outside the first arm slot show their plain look. Its source is in the `native` folder of this repository.
 
 ## Installation
 
